@@ -22,7 +22,7 @@ public sealed record UpdateInfo(string? Version, string Url, bool FromStore)
 /// </summary>
 public sealed class UpdateService
 {
-    public const string StoreProductId = "9PJJ1JLZDF4Z";
+    public const string StoreProductId = "9NPVTNCK8NJ2";
     public const string StorePage = "ms-windows-store://pdp/?ProductId=" + StoreProductId;
     public const string ReleasesApi = "https://api.github.com/repos/tpodgro/ZOGMADECK/releases/latest";
     public const string ReleasesPage = "https://github.com/tpodgro/ZOGMADECK/releases/latest";

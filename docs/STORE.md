@@ -5,7 +5,7 @@ Fiche de soumission Partner Center pour ZogmaDeck (produit « Application MSIX o
 | Élément | Valeur |
 |---|---|
 | Nom réservé | Zogma Deck |
-| ID Store | 9PJJ1JLZDF4Z |
+| ID Store | 9NPVTNCK8NJ2 |
 | Package/Identity/Name | TOMAZKI.ZogmaStreamDeck (fixé par le premier nom réservé ; invisible des utilisateurs) |
 | Package/Identity/Publisher | CN=683599A3-0189-4C97-92C8-4F14962DC73A |
 | PublisherDisplayName | TOMAZKI |
