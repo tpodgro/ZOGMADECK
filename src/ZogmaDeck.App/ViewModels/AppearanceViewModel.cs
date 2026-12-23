@@ -79,6 +79,16 @@ public sealed class AppearanceViewModel : ObservableObject
         }
     }
 
+    public bool ShowPanelBorder
+    {
+        get => L.ShowPanelBorder;
+        set
+        {
+            L.ShowPanelBorder = value;
+            Changed(nameof(ShowPanelBorder));
+        }
+    }
+
     public Option SelectedTileStyle
     {
         get => TileStyles.First(o => Equals(o.Value, L.TileStyle));

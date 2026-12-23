@@ -70,6 +70,8 @@ public enum TileStyle
 {
     [Label("Verre (translucide, pastille colorée)")] Glass,
     [Label("Couleur pleine")] Solid,
+    [Label("Transparent (pastille colorée)")] TransparentBadge,
+    [Label("Transparent (icône et libellé seuls)")] Transparent,
 }
 
 /// <summary>Apparence et placement du panneau rapide. Par défaut : verre dépoli (blanc à 30 % + flou de l'arrière-plan).</summary>
@@ -85,6 +87,8 @@ public sealed class PanelAppearance
     public int BackgroundOpacity { get; set; } = DefaultOpacity;
     /// <summary>Flou de ce qui se trouve derrière le panneau (verre dépoli).</summary>
     public bool BlurBehind { get; set; } = true;
+    /// <summary>Contour du panneau (liseré blanc du verre, gris avec le style « couleur pleine »).</summary>
+    public bool ShowPanelBorder { get; set; } = true;
     public TileStyle TileStyle { get; set; } = TileStyle.Glass;
     /// <summary>Image de fond facultative (copiée dans assets/).</summary>
     public string? BackgroundImage { get; set; }

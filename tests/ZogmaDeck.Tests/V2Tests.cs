@@ -225,6 +225,33 @@ public class PanelVisualTests
         Assert.Null(solid.LabelEffect);
     }
 
+    [Theory]
+    [InlineData(TileStyle.Transparent, false)]
+    [InlineData(TileStyle.TransparentBadge, true)]
+    public void TransparentStyles_HaveNoTileFillBorderOrSheen(TileStyle style, bool badge)
+    {
+        var button = new DeckButton { Label = "Micro", Icon = ButtonIcon.FromGlyph("\uE720") };
+        var vm = new PanelButtonViewModel(button, 100, 0, "", new PanelAppearance { TileStyle = style });
+        // Transparent mais non null : la tuile reste cliquable.
+        Assert.Equal(0, ((System.Windows.Media.SolidColorBrush)vm.TileBackground).Color.A);
+        Assert.Equal(0, ((System.Windows.Media.SolidColorBrush)vm.TileBorder).Color.A);
+        Assert.Null(vm.Sheen);
+        Assert.Equal(badge, vm.BadgeBrush is not null);
+    }
+
+    [Fact]
+    public void NewAppearanceOptions_RoundTrip_AndBorderIsShownByDefault()
+    {
+        var config = SampleConfig.CreateEmpty();
+        Assert.True(config.Settings.Panel.ShowPanelBorder);
+        config.Settings.Panel.ShowPanelBorder = false;
+        config.Settings.Panel.TileStyle = TileStyle.Transparent;
+        var back = ConfigSerializer.Deserialize(ConfigSerializer.Serialize(config), []);
+        ConfigValidator.Normalize(back);
+        Assert.False(back.Settings.Panel.ShowPanelBorder);
+        Assert.Equal(TileStyle.Transparent, back.Settings.Panel.TileStyle);
+    }
+
     [Fact]
     public void GlassStyle_WithoutIcon_HasValidSizes()
     {

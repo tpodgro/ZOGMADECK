@@ -30,6 +30,7 @@ public partial class EditorWindow : Window
         {
             e.Cancel = true;
             Hide();
+            ((App)Application.Current).OnEditorClosed();
         }
         base.OnClosing(e);
     }

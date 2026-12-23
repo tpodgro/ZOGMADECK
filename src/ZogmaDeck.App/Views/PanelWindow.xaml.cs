@@ -29,6 +29,8 @@ public partial class PanelWindow : Window, IPanelHost
 
     private enum ResizeEdge { Right, Bottom, Corner }
     private bool _previewMode;
+    /// <summary>Placement temporaire à côté de l'éditeur : bord du panneau (pixels), droit si IsRightEdge, gauche sinon.</summary>
+    private (int Edge, bool IsRightEdge)? _beside;
     private bool? _blurApplied;
     private const double PanelCornerRadius = 20; // identique à PanelViewModel.PanelCorner
 
@@ -138,6 +140,54 @@ public partial class PanelWindow : Window, IPanelHost
         });
     }
 
+    /// <summary>
+    /// À l'ouverture de l'éditeur : s'il recouvre le panneau affiché, il est décalé du côté où il y a le plus de place.
+    /// Si cela ne suffit pas (panneau centré), le panneau est placé à côté de lui jusqu'à la fermeture de l'éditeur, sans
+    /// changer la position mémorisée. À défaut de place (petit écran, éditeur agrandi), le panneau passe devant l'éditeur.
+    /// </summary>
+    public void KeepClearOf(Window editor)
+    {
+        if (!IsVisible) return;
+        var panel = new WindowInteropHelper(this).Handle;
+        var other = new WindowInteropHelper(editor).Handle;
+        if (!Win32.GetWindowRect(panel, out var p) || !Win32.GetWindowRect(other, out var e)) return;
+        if (p.Left >= e.Right || p.Right <= e.Left || p.Top >= e.Bottom || p.Bottom <= e.Top) return;
+        if (editor.WindowState == WindowState.Normal)
+        {
+            const int gap = 8;
+            var (work, _) = MonitorInfo(Win32.MonitorFromWindow(panel, Win32.MONITOR_DEFAULTTONEAREST));
+            var y = Math.Clamp(e.Top, work.Top, Math.Max(work.Top, work.Bottom - e.Height));
+            void MoveEditor(int x) =>
+                Win32.SetWindowPos(other, IntPtr.Zero, x, y, 0, 0, Win32.SWP_NOSIZE | Win32.SWP_NOZORDER | Win32.SWP_NOACTIVATE);
+            var roomLeft = p.Left - work.Left;
+            var roomRight = work.Right - p.Right;
+            if (Math.Max(roomLeft, roomRight) >= e.Width + gap)
+            {
+                MoveEditor(roomRight >= roomLeft ? p.Right + gap : p.Left - gap - e.Width);
+                return;
+            }
+            var margin = (work.Width - e.Width - gap - p.Width) / 2;
+            if (margin >= 0)
+            {
+                var panelOnRight = roomLeft >= roomRight;
+                var x = panelOnRight ? work.Left + margin : work.Right - margin - e.Width;
+                MoveEditor(x);
+                _beside = panelOnRight ? (x + e.Width + gap, false) : (x - gap, true);
+                Reposition();
+                return;
+            }
+        }
+        Win32.SetWindowPos(panel, IntPtr.Zero /* HWND_TOP */, 0, 0, 0, 0, Win32.SWP_NOSIZE | Win32.SWP_NOMOVE | Win32.SWP_NOACTIVATE);
+    }
+
+    /// <summary>Éditeur fermé : le panneau reprend sa position habituelle.</summary>
+    public void ReleaseFromEditor()
+    {
+        if (_beside is null) return;
+        _beside = null;
+        if (IsVisible) Reposition();
+    }
+
     private IntPtr PickMonitor(bool fromHotkey)
     {
         var target = _rt.Focus.Target;
@@ -177,7 +227,8 @@ public partial class PanelWindow : Window, IPanelHost
         var remembered = Look.Position == Core.Model.PanelPositionMode.Remembered;
         var cx = work.Left + (remembered ? Look.PositionX : 0.5) * work.Width;
         var cy = work.Top + (remembered ? Look.PositionY : 0.5) * work.Height;
-        var x = (int)Math.Round(Math.Clamp(cx - r.Width / 2.0, work.Left, Math.Max(work.Left, work.Right - r.Width)));
+        var left = _beside is { } b ? (b.IsRightEdge ? b.Edge - r.Width : b.Edge) : cx - r.Width / 2.0;
+        var x = (int)Math.Round(Math.Clamp(left, work.Left, Math.Max(work.Left, work.Right - r.Width)));
         var y = (int)Math.Round(Math.Clamp(cy - r.Height / 2.0, work.Top, Math.Max(work.Top, work.Bottom - r.Height)));
         if (x != r.Left || y != r.Top)
             Win32.SetWindowPos(hwnd, IntPtr.Zero, x, y, 0, 0, Win32.SWP_NOSIZE | Win32.SWP_NOZORDER | Win32.SWP_NOACTIVATE);
@@ -188,6 +239,7 @@ public partial class PanelWindow : Window, IPanelHost
     {
         var hwnd = new WindowInteropHelper(this).Handle;
         if (hwnd == IntPtr.Zero || !Win32.GetWindowRect(hwnd, out var r)) return;
+        _beside = null;
         _monitor = Win32.MonitorFromWindow(hwnd, Win32.MONITOR_DEFAULTTONEAREST);
         var (work, _) = MonitorInfo(_monitor);
         Look.Position = Core.Model.PanelPositionMode.Remembered;
@@ -347,6 +399,7 @@ public partial class PanelWindow : Window, IPanelHost
         menu.Items.Add(new Separator());
         menu.Items.Add(Item("Recentrer le panneau", () =>
         {
+            _beside = null;
             Look.Position = Core.Model.PanelPositionMode.Centered;
             _rt.NotifySettingsChanged();
             Reposition();
@@ -367,7 +420,8 @@ public partial class PanelWindow : Window, IPanelHost
 
     private void OnDeactivated(object? sender, EventArgs e)
     {
-        if (!IsVisible || _previewMode || !_rt.Config.Settings.HideOnDeactivate || _rt.BusyCount > 0) return;
+        if (!IsVisible || _previewMode || !_rt.Config.Settings.HideOnDeactivate || _rt.BusyCount > 0 ||
+            ((App)Application.Current).IsEditorOpen) return;
         _lastAutoHide = DateTime.UtcNow;
         HidePanel();
     }

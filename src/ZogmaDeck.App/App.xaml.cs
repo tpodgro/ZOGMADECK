@@ -34,6 +34,15 @@ public partial class App : Application
 
     public bool IsShuttingDown { get; private set; }
 
+    /// <summary>Éditeur ouvert (ou en cours d'ouverture) : le panneau ne se masque pas en perdant le focus.</summary>
+    public bool IsEditorOpen { get; private set; }
+
+    public void OnEditorClosed()
+    {
+        IsEditorOpen = false;
+        _panel?.ReleaseFromEditor();
+    }
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -203,15 +212,22 @@ public partial class App : Application
         if (_rt is null) return;
         _editorVm ??= new EditorViewModel(_rt);
         _editor ??= new EditorWindow(_editorVm, _rt);
-        _panel?.HidePanel();
+        // Le panneau, s'il est affiché, reste visible : pas de masquage automatique tant que l'éditeur est ouvert.
+        var wasOpen = _editor.IsVisible;
+        IsEditorOpen = true;
         _editor.ShowAndFocus();
+        if (!wasOpen) _panel?.KeepClearOf(_editor);
         if (buttonId is not null || addNew) _editorVm.Focus(buttonId, addNew);
         else if (tab is { } t) _editorVm.SelectedTab = t;
         if (addNew) _editor.FocusLabel();
     }
 
     /// <summary>Affiche le panneau en aperçu, sans fermer l'éditeur.</summary>
-    public void ShowPanelPreview() => _panel?.ShowPreview();
+    public void ShowPanelPreview()
+    {
+        _panel?.ShowPreview();
+        if (_editor is { IsVisible: true }) _panel?.KeepClearOf(_editor);
+    }
 
     private void ShowTrayMenu()
     {

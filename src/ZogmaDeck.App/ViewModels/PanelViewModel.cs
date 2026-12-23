@@ -27,7 +27,7 @@ public sealed class AddTileViewModel
         GlyphSize = Math.Max(16, size * 0.26);
         TileMargin = new Thickness(look.TileSpacing / 2.0);
         Radius = look.TileCornerRadius;
-        var glass = look.TileStyle == TileStyle.Glass;
+        var glass = look.TileStyle != TileStyle.Solid;
         Fill = glass ? Glass.AddFill : Resource("Pd.AddTile");
         Stroke = glass ? Glass.AddStroke : Resource("Pd.BorderStrong");
         TextBrush = glass ? Glass.Text : Resource("Pd.TextTertiary");
@@ -90,22 +90,24 @@ public sealed class PanelButtonViewModel : ObservableObject
         }
 
         var iconScale = look.IconScale / 100.0;
-        IsGlass = look.TileStyle == TileStyle.Glass;
+        IsGlass = look.TileStyle != TileStyle.Solid;
+        var transparent = look.TileStyle is TileStyle.Transparent or TileStyle.TransparentBadge;
         CornerRadius = new CornerRadius(look.TileCornerRadius);
 
         if (IsGlass)
         {
             // Verre : tuile translucide + reflet ; l'icône est posée sur une pastille à la couleur du bouton.
-            TileBackground = Glass.TileFill;
-            TileBorder = Glass.TileBorder;
-            Sheen = Glass.Sheen;
+            // Transparent : ni fond, ni contour, ni reflet (pinceau transparent et non null : la tuile reste cliquable).
+            TileBackground = transparent ? Brushes.Transparent : Glass.TileFill;
+            TileBorder = transparent ? Brushes.Transparent : Glass.TileBorder;
+            Sheen = transparent ? null : Glass.Sheen;
             LabelForeground = Glass.Text;
             LabelEffect = Glass.TextShadow;
             var hasIcon = HasGlyph || HasGeometry;
             if (hasIcon)
             {
                 BadgeSize = Math.Max(16, Math.Round(size * (ShowLabel ? 0.46 : 0.6) * iconScale));
-                BadgeBrush = Glass.Badge(color);
+                BadgeBrush = look.TileStyle == TileStyle.Transparent ? null : Glass.Badge(color);
                 BadgeCorner = new CornerRadius(Math.Min(look.TileCornerRadius, BadgeSize * 0.3));
                 BadgeEffect = Glass.BadgeShadow;
             }
@@ -330,7 +332,7 @@ public sealed class PanelViewModel : ObservableObject
         OnPropertyChanged(nameof(PanelCorner));
         OnPropertyChanged(nameof(IsManualSize));
         OnPropertyChanged(nameof(TilesWidth));
-        var glass = look.TileStyle == TileStyle.Glass;
+        var glass = look.TileStyle != TileStyle.Solid;
         if (glass)
         {
             PanelBorder = look.BackgroundOpacity > 0 || look.BlurBehind ? Glass.PanelBorder : null;
@@ -351,6 +353,7 @@ public sealed class PanelViewModel : ObservableObject
             ChipForeground = Application.Current.TryFindResource("Pd.TextSecondary") as Brush ?? Brushes.Gray;
             TextShadow = null;
         }
+        if (!look.ShowPanelBorder) PanelBorder = null;
         foreach (var n in new[] { nameof(PanelSheen), nameof(ChipBackground), nameof(ChipBorder), nameof(ChipForeground), nameof(TextShadow) })
             OnPropertyChanged(n);
         var imageKey = $"{look.BackgroundImage}|{look.BackgroundImageOpacity}";

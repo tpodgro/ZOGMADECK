@@ -30,7 +30,7 @@ clic droit sur l'icône de notification › **Quitter ZogmaDeck**.
 | Annuler une séquence en cours | Recliquer sur le bouton (son infobulle indique l'étape en cours) |
 | Changer de profil | Cliquer sur un des traits en haut du panneau (le nom du profil s'affiche au survol), **Ctrl + Tab**, ou **Ctrl + 1…9** |
 | Modifier un bouton | Clic droit › **Modifier ce bouton…** |
-| Ouvrir l'éditeur | Icône de notification › **Éditeur…**, **Ctrl + E**, ou clic droit sur le fond du panneau |
+| Ouvrir l'éditeur | Icône de notification › **Éditeur…**, **Ctrl + E**, ou clic droit sur le fond du panneau (le panneau reste affiché) |
 | Masquer | **Échap**, ou cliquer ailleurs |
 | Déplacer le panneau | Glisser le fond (entre les boutons ou à côté des profils) : la position est mémorisée |
 | Redimensionner le panneau | Bord droit, bord bas ou coin inférieur droit : les boutons gardent leur taille et se répartissent (rectangle vertical → une colonne, horizontal → une rangée) |
@@ -84,9 +84,9 @@ lancer OBS → attendre 6 s → choisir la scène → jouer un jingle.
 
 ### Le panneau (éditeur › Apparence)
 
-- **Fond** : verre dépoli par défaut (voile blanc à 20 % sur l'arrière-plan flouté). Réglez le **flou**, l'**opacité** et la **couleur** du voile, ou ajoutez une **image de fond**. Opacité 0 + flou désactivé = panneau entièrement transparent.
-- **Style des boutons** : *Verre* (tuile translucide, icône sur une pastille à la couleur du bouton) ou *Couleur pleine*.
-- **Boutons** : taille des icônes, taille des libellés, espacement, arrondi, numéros de raccourci.
+- **Fond** : verre dépoli par défaut (voile blanc à 20 % sur l'arrière-plan flouté). Réglez le **flou**, l'**opacité** et la **couleur** du voile, ou ajoutez une **image de fond**. Opacité 0 + flou désactivé = panneau entièrement transparent. Décochez **Afficher le contour du panneau** pour retirer le liseré.
+- **Style des boutons** : *Verre* (tuile translucide, icône sur une pastille à la couleur du bouton) *Couleur pleine*, ou *Transparent* (aucun fond ni contour), avec ou sans pastille colorée.
+- **Boutons** : taille des icônes, taille des libellés, espacement, arrondi, numérotation (1 à 9 ; les touches fonctionnent même si elle est masquée).
 - **Taille** : automatique (selon le nombre de colonnes du profil) ou libre, dès que vous redimensionnez le panneau à la souris.
 - **Position** : centrée sur l'écran actif, ou mémorisée dès que vous déplacez le panneau (bouton « Recentrer »).
 - **Afficher le panneau** montre le panneau à côté de l'éditeur : chaque réglage s'applique en direct.
